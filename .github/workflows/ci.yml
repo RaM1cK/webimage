@@ -56,6 +56,10 @@ jobs:
         shell: bash
         run: |
           cat > .env <<EOF
+          DOMAIN=${DOMAIN}
+          DOCKERHUB_USERNAME=${DOCKERHUB_USERNAME}
+          IMAGE_TAG=${IMAGE_TAG}
+
           # Flask
           FLASK_ENV=prod
           SECRET_KEY=${SECRET_KEY}
