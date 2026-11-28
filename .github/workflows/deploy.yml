@@ -1,75 +1,51 @@
-name: Deploy server container
+﻿name: Deploy
 
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
+  workflow_call:
+    inputs:
+      server_image_tag:
+        required: false
+        type: string
+        default: main
+      client_artifact_run_id:
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  actions: read
+  contents: read
 
 jobs:
-  build-server:
-    uses: docker/github-builder/.github/workflows/build.yml@v1
-    permissions:
-      contents: read
-      id-token: write
-    with:
-      context: server
-      file: Dockerfile
-      output: image
-      push: ${{ github.event_name != 'pull_request' }}
-      set-meta-labels: true
-      set-meta-annotations: true
-      meta-images: ${{ vars.DOCKERHUB_USERNAME }}/webimage-server
-      meta-tags: |
-        type=sha,prefix=
-    secrets:
-      registry-auths: |
-        - registry: docker.io
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-  build-client:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: client
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: client/package-lock.json
-
-      - run: npm ci
-
-      - run: npm run build
-        env: 
-          REACT_APP_API_URL: /api
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: client-build
-          path: client/build
-          if-no-files-found: error
-          retention-days: 1
-
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     name: Deploy to VPS
     runs-on: webimage-runner
-    needs: [build-server, build-client]
     environment: production
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+
+      - name: Download client artifact from current run
+        if: inputs.client_artifact_run_id != ''
+        uses: actions/download-artifact@v4
         with:
           name: client-build
           path: client/build
+          run-id: ${{ inputs.client_artifact_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set image tag
-        run: echo "IMAGE_TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - name: Download client artifact from latest successful run
+        if: inputs.client_artifact_run_id == ''
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: client.yml
+          branch: main
+          name: client-build
+          path: client/build
+          workflow_conclusion: success
+          github_token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create .env
         env:
@@ -86,6 +62,7 @@ jobs:
           S3_BUCKET: ${{ vars.S3_BUCKET }}
           S3_REGION: ${{ vars.S3_REGION }}
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          IMAGE_TAG: ${{ inputs.server_image_tag }}
         shell: bash
         run: |
           cat > .env <<EOF
@@ -113,7 +90,7 @@ jobs:
           # Redis
           REDIS_URL=redis://redis:6379/0
 
-          # S3 / Object storage (LocalStack/MinIO compatible)
+          # S3 / Object storage
           S3_ENDPOINT_URL=${S3_ENDPOINT_URL}
           S3_PUBLIC_ENDPOINT_URL=${S3_PUBLIC_ENDPOINT_URL}
           S3_ACCESS_KEY=${S3_ACCESS_KEY}
