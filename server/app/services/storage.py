@@ -17,16 +17,30 @@ def _bucket_name():
     return _s3_config()["S3_BUCKET"]
 
 
+def _s3_verify_ssl():
+    value = _s3_config().get("S3_VERIFY_SSL", "true")
+    if isinstance(value, bool):
+        return value
+    normalized = str(value).strip().lower()
+    if normalized in {"0", "false", "no", "off"}:
+        return False
+    if normalized in {"1", "true", "yes", "on", ""}:
+        return True
+    return str(value).strip()  # path to CA bundle
+
+
 def _boto_client(endpoint_url=None):
     config = _s3_config()
+    addressing_style = config.get("S3_ADDRESSING_STYLE", "path")
     return boto3.client(
         "s3",
         endpoint_url=endpoint_url or config.get("S3_ENDPOINT_URL"),
         aws_access_key_id=config.get("S3_ACCESS_KEY"),
         aws_secret_access_key=config.get("S3_SECRET_KEY"),
         region_name=config.get("S3_REGION", "us-east-1"),
-        config=BotoConfig(signature_version="s3v4", s3={"addressing_style": "path"}),
+        config=BotoConfig(signature_version="s3v4", s3={"addressing_style": addressing_style}),
         use_ssl=config.get("S3_USE_SSL", False),
+        verify=_s3_verify_ssl(),
     )
 
 
@@ -105,9 +119,11 @@ def delete_object(key):
         logger.exception("Failed to delete S3 object (bucket=%s, key=%s)", bucket, key)
 
 
-def presigned_get_url(key, expires=3600):
+def presigned_get_url(key, expires=900):
     bucket = _bucket_name()
     endpoint = _s3_config().get("S3_PUBLIC_ENDPOINT_URL") or _s3_config().get("S3_ENDPOINT_URL")
+    # Selectel S3 signature lifetime is limited to 15 minutes.
+    expires = max(1, min(int(expires), 900))
     public_client = _boto_client(endpoint_url=endpoint)
     return public_client.generate_presigned_url(
         "get_object",

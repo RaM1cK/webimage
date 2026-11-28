@@ -32,6 +32,7 @@ jobs:
     name: Deploy to VPS (self-hosted)
     runs-on: webimage-runner
     needs: build
+    environment: production
     steps:
       - name: Checkout
         uses: actions/checkout@v4
