@@ -36,24 +36,11 @@ jobs:
           run-id: ${{ inputs.client_artifact_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Download client artifact from latest successful client.yml
+      - name: Download client artifact from latest successful run
         if: inputs.client_artifact_run_id == ''
-        id: download-client
-        continue-on-error: true
         uses: dawidd6/action-download-artifact@v6
         with:
           workflow: client.yml
-          branch: main
-          name: client-build
-          path: client/build
-          workflow_conclusion: success
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Download client artifact from legacy ci.yml
-        if: inputs.client_artifact_run_id == '' && steps.download-client.outcome == 'failure'
-        uses: dawidd6/action-download-artifact@v6
-        with:
-          workflow: ci.yml
           branch: main
           name: client-build
           path: client/build
@@ -78,11 +65,6 @@ jobs:
           IMAGE_TAG: ${{ inputs.server_image_tag }}
         shell: bash
         run: |
-          # Normalize full SHA to short tag used by image builds
-          if [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]]; then
-            IMAGE_TAG="${IMAGE_TAG:0:7}"
-          fi
-
           cat > .env <<EOF
           DOMAIN=${DOMAIN}
           DOCKERHUB_USERNAME=${DOCKERHUB_USERNAME}
@@ -130,23 +112,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Pull images
-        shell: bash
-        run: |
-          set -e
-          if docker compose -f docker-compose.prod.yml pull; then
-            exit 0
-          fi
-
-          current_tag=$(grep '^IMAGE_TAG=' .env | cut -d= -f2-)
-          if [ "$current_tag" != "main" ]; then
-            echo "Pull failed for IMAGE_TAG=$current_tag, retrying with main..."
-            sed -i 's/^IMAGE_TAG=.*/IMAGE_TAG=main/' .env
-            docker compose -f docker-compose.prod.yml pull
-            exit 0
-          fi
-
-          echo "Pull failed for IMAGE_TAG=main. Ensure server image has been built and pushed (run Server workflow)." >&2
-          exit 1
+        run: docker compose -f docker-compose.prod.yml pull
 
       - name: Start/update containers
         run: docker compose -f docker-compose.prod.yml up -d --build --remove-orphans

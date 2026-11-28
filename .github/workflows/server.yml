@@ -45,6 +45,6 @@ jobs:
     needs: build-server
     uses: ./.github/workflows/deploy.yml
     with:
-      server_image_tag: ${{ github.sha }}
+      server_image_tag: main
       client_artifact_run_id: ''
     secrets: inherit
