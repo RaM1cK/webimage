@@ -40,14 +40,14 @@ services:
     build:
       context: ./client
       dockerfile: Dockerfile.prod
-      args:
-        REACT_APP_API_URL: /api
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN}
     ports:
       - "80:80"
       - "443:443"
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       - server
 

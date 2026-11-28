@@ -1,27 +1,10 @@
-# Build stage
-FROM node:24-alpine AS build
-
-WORKDIR /app
-
-COPY package.json package-lock.json ./
-COPY patches ./patches
-RUN npm ci
-
-COPY . .
-
-# REACT_APP_* must be set at build time
-ARG REACT_APP_API_URL=/api
-ENV REACT_APP_API_URL=$REACT_APP_API_URL
-
-RUN npm run build
-
 # Production stage
 FROM nginx:alpine
 
 RUN apk add --no-cache gettext
 
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
-COPY --from=build /app/build /usr/share/nginx/html
+COPY build /usr/share/nginx/html
 
 EXPOSE 80 443
 
