@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
     try {
       await api.post('/auth/logout');
     } catch (e) {
-      console.error('Logout request failed:', e);
+      console.error('Ошибка при выходе:', e);
     } finally {
       setUser(null);
     }

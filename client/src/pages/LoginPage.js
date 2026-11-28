@@ -18,25 +18,25 @@ export default function LoginPage() {
       await login(username, password);
       navigate('/');
     } catch (err) {
-      setError(err.message || 'Login failed');
+      setError(err.message || 'Ошибка входа');
     }
   };
 
   return (
     <div className="d-flex align-items-center justify-content-center" style={{ height: '100vh' }}>
       <div className="card p-4" style={{ width: 360 }}>
-        <h4 className="mb-3">Вход / Login</h4>
+        <h4 className="mb-3">Вход</h4>
         {error && <div className="text-danger mb-2" style={{ fontSize: 13 }}>{error}</div>}
         <form onSubmit={onSubmit}>
           <div className="mb-2">
-            <label>Username or Email</label>
+            <label>Имя пользователя или email</label>
             <input className="form-control" value={username} onChange={e => setUsername(e.target.value)} />
           </div>
           <div className="mb-3">
-            <label>Password</label>
+            <label>Пароль</label>
             <input type="password" className="form-control" value={password} onChange={e => setPassword(e.target.value)} />
           </div>
-          <button className="btn btn-primary w-100" type="submit">Login</button>
+          <button className="btn btn-primary w-100" type="submit">Войти</button>
         </form>
         <div className="mt-3" style={{ fontSize: 13 }}>
           Нет аккаунта? <Link to="/register">Регистрация</Link>

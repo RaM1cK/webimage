@@ -20,8 +20,8 @@ export default function CreateWorkModal({
           <label>Тип</label>
           <select className="form-select" value={workType} onChange={(e) => onTypeChange(e.target.value)}>
             <option value="raster">Растровое изображение</option>
-            <option value="svg">SVG / Векторная графика</option>
-            <option value="3d">3D графика</option>
+            <option value="svg">Векторная графика (SVG)</option>
+            <option value="3d">3D-графика</option>
           </select>
         </div>
         <div className="d-flex gap-2">

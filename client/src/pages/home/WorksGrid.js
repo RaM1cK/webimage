@@ -1,5 +1,11 @@
 import React from 'react';
 
+const WORK_TYPE_LABELS = {
+  raster: 'Растровое изображение',
+  svg: 'Векторная графика (SVG)',
+  '3d': '3D-графика',
+};
+
 function formatUpdatedAt(value) {
   if (!value) return '-';
   try {
@@ -10,7 +16,7 @@ function formatUpdatedAt(value) {
 }
 
 export default function WorksGrid({ works, loading, onOpen, onDelete }) {
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <div>Загрузка...</div>;
   if (!works.length) return <div className="muted">Пока нет работ</div>;
 
   return (
@@ -20,7 +26,7 @@ export default function WorksGrid({ works, loading, onOpen, onDelete }) {
           <div className="work-card h-100">
             <div onClick={() => onOpen(work.id)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onOpen(work.id)}>
               <div style={{ fontWeight: 600 }}>{work.title}</div>
-              <div className="muted" style={{ fontSize: 13 }}>Тип: {work.workType}</div>
+              <div className="muted" style={{ fontSize: 13 }}>Тип: {WORK_TYPE_LABELS[work.workType] || work.workType}</div>
               <div className="muted" style={{ fontSize: 12 }}>Обновлено: {formatUpdatedAt(work.updatedAt)}</div>
             </div>
             <div className="mt-2 d-flex gap-2">

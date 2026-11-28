@@ -110,7 +110,7 @@ export default function EditorPage() {
             onChange={(e) => setWork({ ...work, title: e.target.value })}
             onBlur={handleTitleBlur}
           />
-          <span className="muted" style={{ fontSize: 12 }}>({work.workType})</span>
+          <span className="muted" style={{ fontSize: 12 }}>({({ raster: 'Растр', svg: 'SVG', '3d': '3D' })[work.workType] || work.workType})</span>
         </div>
 
         <div className="d-flex align-items-center gap-2">

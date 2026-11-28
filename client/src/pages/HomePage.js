@@ -14,7 +14,7 @@ export default function HomePage() {
   const [works, setWorks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
-  const [newTitle, setNewTitle] = useState('Untitled');
+  const [newTitle, setNewTitle] = useState('Без названия');
   const [newType, setNewType] = useState('raster');
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(user?.autoSaveEnabled ?? true);
   const [autoSaveInterval, setAutoSaveInterval] = useState(user?.autoSaveInterval ?? 30);
@@ -43,7 +43,7 @@ export default function HomePage() {
   const createWork = async (e) => {
     e.preventDefault();
     try {
-      const data = await api.post('/works', { title: newTitle || 'Untitled', workType: newType });
+      const data = await api.post('/works', { title: newTitle || 'Без названия', workType: newType });
       setShowCreate(false);
       navigate(`/editor/${data.work.id}`);
     } catch (err) {

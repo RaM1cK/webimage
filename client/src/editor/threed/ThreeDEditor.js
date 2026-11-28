@@ -195,7 +195,7 @@ export default function ThreeDEditor({ factory, work, onSave, onAutosaveData }) 
     const blob = new Blob([JSON.stringify(canvasObj.toJSON(), null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `${work?.title || 'scene'}.3d.json`;
+    a.download = `${work?.title || 'сцена'}.3d.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
@@ -210,7 +210,7 @@ export default function ThreeDEditor({ factory, work, onSave, onAutosaveData }) 
       const blob = new Blob([bytes], { type: data.contentType || 'model/gltf-binary' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = data.filename || `${work?.title || 'scene'}.glb`;
+      a.download = data.filename || `${work?.title || 'сцена'}.glb`;
       a.click();
       URL.revokeObjectURL(a.href);
     } catch (e) {

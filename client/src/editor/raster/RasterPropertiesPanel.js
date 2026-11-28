@@ -43,10 +43,10 @@ export default function RasterPropertiesPanel({ activeTool, imageInfo, state, ac
         <Row label="H"><input className="form-control" type="number" value={resizeH} onChange={(e) => setResizeH(e.target.value)} /></Row>
         <Row label="%"><input className="form-control" type="number" step="0.1" value={resizeScale} onChange={(e) => setResizeScale(e.target.value)} /></Row>
         <select className="form-select mb-2" value={interp} onChange={(e) => setInterp(e.target.value)}>
-          <option value="auto">auto</option>
-          <option value="nearest">nearest</option>
-          <option value="bilinear">bilinear</option>
-          <option value="bicubic">bicubic</option>
+          <option value="auto">Авто</option>
+          <option value="nearest">Ближайший сосед</option>
+          <option value="bilinear">Билинейная</option>
+          <option value="bicubic">Бикубическая</option>
         </select>
         <button className="btn btn-sm w-100 mb-1" onClick={() => applyTool('resize', { width: parseInt(resizeW, 10), height: parseInt(resizeH, 10), interpolation: interp })}>По размеру</button>
         <button className="btn btn-sm w-100" onClick={() => applyTool('resize', { scale: parseFloat(resizeScale), interpolation: interp })}>По масштабу</button>
@@ -121,8 +121,8 @@ export default function RasterPropertiesPanel({ activeTool, imageInfo, state, ac
     return (
       <Panel title="Шум">
         <select className="form-select mb-2" value={noiseType} onChange={(e) => setNoiseType(e.target.value)}>
-          <option value="gaussian">Gaussian</option>
-          <option value="sp">Salt & Pepper</option>
+          <option value="gaussian">Гауссов</option>
+          <option value="sp">Соль и перец</option>
         </select>
         {noiseType === 'gaussian' ? (
           <Row label="σ"><input className="form-control" type="number" value={noiseStddev} onChange={(e) => setNoiseStddev(e.target.value)} /></Row>
@@ -138,9 +138,9 @@ export default function RasterPropertiesPanel({ activeTool, imageInfo, state, ac
     return (
       <Panel title="Размытие">
         <select className="form-select mb-2" value={blurType} onChange={(e) => setBlurType(e.target.value)}>
-          <option value="gaussian">Gaussian</option>
-          <option value="mean">Mean</option>
-          <option value="median">Median</option>
+          <option value="gaussian">Гауссово</option>
+          <option value="mean">Среднее</option>
+          <option value="median">Медианное</option>
         </select>
         <Row label="K"><input className="form-control" type="number" min="1" step="2" value={blurK} onChange={(e) => setBlurK(e.target.value)} /></Row>
         <button className="btn btn-sm w-100 mt-2" onClick={() => applyTool('blur', { type: blurType, ksize: parseInt(blurK, 10) })}>Применить</button>
