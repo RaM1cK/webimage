@@ -2,13 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import AutosaveSettings from './home/AutosaveSettings';
 import CreateWorkModal from './home/CreateWorkModal';
 import HomeHeader from './home/HomeHeader';
 import WorksGrid from './home/WorksGrid';
 
 export default function HomePage() {
-  const { user, logout, updateSettings } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const [works, setWorks] = useState([]);
@@ -16,8 +15,6 @@ export default function HomePage() {
   const [showCreate, setShowCreate] = useState(false);
   const [newTitle, setNewTitle] = useState('Без названия');
   const [newType, setNewType] = useState('raster');
-  const [autoSaveEnabled, setAutoSaveEnabled] = useState(user?.autoSaveEnabled ?? true);
-  const [autoSaveInterval, setAutoSaveInterval] = useState(user?.autoSaveInterval ?? 30);
 
   const loadWorks = async () => {
     setLoading(true);
@@ -34,11 +31,6 @@ export default function HomePage() {
   useEffect(() => {
     loadWorks();
   }, []);
-
-  useEffect(() => {
-    setAutoSaveEnabled(user?.autoSaveEnabled ?? true);
-    setAutoSaveInterval(user?.autoSaveInterval ?? 30);
-  }, [user]);
 
   const createWork = async (e) => {
     e.preventDefault();
@@ -63,29 +55,13 @@ export default function HomePage() {
     }
   };
 
-  const saveSettings = async () => {
-    try {
-      await updateSettings({ autoSaveEnabled, autoSaveInterval: Number(autoSaveInterval) });
-    } catch (e) {
-      console.error('Failed to save settings:', e);
-      alert(e.message);
-    }
-  };
-
   return (
     <div className="app-shell">
       <HomeHeader username={user?.username} onCreate={() => setShowCreate(true)} onLogout={logout} />
 
       <div className="main-content">
-        <div className="d-flex justify-content-between align-items-end mb-3">
+        <div className="mb-3">
           <h4 className="m-0">Мои работы</h4>
-          <AutosaveSettings
-            enabled={autoSaveEnabled}
-            interval={autoSaveInterval}
-            onEnabledChange={setAutoSaveEnabled}
-            onIntervalChange={setAutoSaveInterval}
-            onSave={saveSettings}
-          />
         </div>
 
         {showCreate && (

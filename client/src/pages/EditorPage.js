@@ -9,12 +9,14 @@ import { saveEditorBlobFromButton, saveWorkBlob } from './editor/editorSave';
 export default function EditorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, updateSettings } = useAuth();
 
   const [work, setWork] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState(null);
+  const [autoSaveEnabled, setAutoSaveEnabled] = useState(user?.autoSaveEnabled ?? true);
+  const [autoSaveInterval, setAutoSaveInterval] = useState(user?.autoSaveInterval ?? 30);
 
   const getEditorBlobRef = useRef(null);
   const workRef = useRef(null);
@@ -22,6 +24,11 @@ export default function EditorPage() {
   useEffect(() => {
     workRef.current = work;
   }, [work]);
+
+  useEffect(() => {
+    setAutoSaveEnabled(user?.autoSaveEnabled ?? true);
+    setAutoSaveInterval(user?.autoSaveInterval ?? 30);
+  }, [user]);
 
   const loadWork = useCallback(async () => {
     setLoading(true);
@@ -63,6 +70,18 @@ export default function EditorPage() {
       setSaving(false);
     }
   }, []);
+
+  const saveAutoSaveSettings = async () => {
+    try {
+      await updateSettings({
+        autoSaveEnabled,
+        autoSaveInterval: Math.max(5, Math.min(3600, Number(autoSaveInterval) || 30)),
+      });
+    } catch (e) {
+      console.error('Failed to save autosave settings:', e);
+      alert(e.message);
+    }
+  };
 
   useEffect(() => {
     if (!user?.autoSaveEnabled) return undefined;
@@ -114,9 +133,27 @@ export default function EditorPage() {
         </div>
 
         <div className="d-flex align-items-center gap-2">
-          {user?.autoSaveEnabled && (
-            <span className="muted" style={{ fontSize: 12 }}>Автосохранение: {user.autoSaveInterval}с</span>
-          )}
+          <div className="d-flex align-items-center gap-1" title="Настройки автосохранения">
+            <label className="d-flex align-items-center gap-1 m-0 muted" style={{ fontSize: 12 }}>
+              <input
+                type="checkbox"
+                checked={autoSaveEnabled}
+                onChange={(e) => setAutoSaveEnabled(e.target.checked)}
+              />
+              Автосохранение
+            </label>
+            <input
+              type="number"
+              className="form-control"
+              style={{ width: 72, height: 30, padding: '2px 6px' }}
+              value={autoSaveInterval}
+              onChange={(e) => setAutoSaveInterval(e.target.value)}
+              min={5}
+              max={3600}
+            />
+            <span className="muted" style={{ fontSize: 12 }}>с</span>
+            <button className="btn btn-sm" onClick={saveAutoSaveSettings}>Ок</button>
+          </div>
           {lastSaved && (
             <span className="muted" style={{ fontSize: 12 }}>Сохранено: {lastSaved.toLocaleTimeString()}</span>
           )}
