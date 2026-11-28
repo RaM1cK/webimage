@@ -141,4 +141,5 @@ jobs:
         run: docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
 
       - name: Cleanup old images
+        if: always()
         run: docker image prune -f
