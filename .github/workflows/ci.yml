@@ -21,7 +21,7 @@ jobs:
       set-meta-annotations: true
       meta-images: ${{ vars.DOCKERHUB_USERNAME }}/webimage-server
       meta-tags: |
-        type=sha
+        type=sha,prefix=
     secrets:
       registry-auths: |
         - registry: docker.io
@@ -36,6 +36,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set image tag
+        run: echo "IMAGE_TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
 
       - name: Create .env
         env:
@@ -52,7 +55,6 @@ jobs:
           S3_BUCKET: ${{ vars.S3_BUCKET }}
           S3_REGION: ${{ vars.S3_REGION }}
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
-          IMAGE_TAG: ${{ github.sha }}
         shell: bash
         run: |
           cat > .env <<EOF
@@ -88,6 +90,8 @@ jobs:
           S3_BUCKET=${S3_BUCKET}
           S3_REGION=${S3_REGION}
           S3_USE_SSL=true
+          S3_VERIFY_SSL=/certs/root.crt
+          S3_ADDRESSING_STYLE=virtual
 
           # Frontend
           CLIENT_ORIGIN=https://${DOMAIN}
