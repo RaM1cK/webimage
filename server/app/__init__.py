@@ -8,6 +8,7 @@ from .routes.auth import auth_bp
 from .routes.works import works_bp
 from .routes.health import health_bp
 from .routes.threed import threed_bp
+from .routes.svg import svg_bp
 
 
 def create_app(config_class=Config):
@@ -34,6 +35,7 @@ def create_app(config_class=Config):
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(works_bp, url_prefix="/api/works")
     app.register_blueprint(threed_bp, url_prefix="/api/3d")
+    app.register_blueprint(svg_bp, url_prefix="/api/svg")
 
     with app.app_context():
         from . import models  # noqa: F401

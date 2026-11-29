@@ -18,6 +18,7 @@ export default class SvgCanvasFactory extends AbstractCanvasFactory {
       new SimpleTool('polyline', 'polyline', 'Ломаная (O)'),
       new SimpleTool('polygon', 'polygon', 'Многоугольник (P)'),
       new SimpleTool('star', 'star', 'Звезда (S)'),
+      new SimpleTool('path', 'path', 'Кривая (B)'),
       new SimpleTool('text', 'text', 'Текст (T)'),
     ]);
   }

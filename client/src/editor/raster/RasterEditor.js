@@ -7,7 +7,7 @@ import RasterTopBar from './RasterTopBar';
 import { useRasterKeyboard } from './useRasterKeyboard';
 import { clampCropToImage, downloadBlob, getImagePointFromClient } from './rasterUtils';
 
-export default function RasterEditor({ factory, work, onSave, onAutosaveData }) {
+export default function RasterEditor({ factory, work, onAutosaveData }) {
   const canvasRef = useRef(null);
   const [canvasObj] = useState(() => factory.getCanvas());
   const [toolBar] = useState(() => factory.getToolBar());
@@ -165,18 +165,6 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
     downloadBlob(blob, `image.${ext}`);
   };
 
-  const saveToServer = async () => {
-    if (!onSave || !canvasObj.getMat()) return;
-    try {
-      const blob = await canvasObj.toBlob('png');
-      await onSave(blob, 'image/png');
-      setStatus('Сохранено');
-    } catch (e) {
-      console.error('Raster save failed:', e);
-      alert(e.message);
-    }
-  };
-
   const onCanvasMouseDown = (e) => {
     if (activeTool !== 'crop' || !canvasObj.getMat()) return;
     const point = getImagePointFromClient(canvasRef.current, e.clientX, e.clientY);
@@ -243,7 +231,6 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
         onToolClick={onToolClick}
         onUndo={undo}
         onRedo={redo}
-        onSave={saveToServer}
       />
 
       <div className="editor-center">

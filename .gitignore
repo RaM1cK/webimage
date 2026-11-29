@@ -22,3 +22,7 @@ client/.env
 
 SESSION.md
 REQUIRENMENTS.md
+
+*.ps1
+
+pr10.txt

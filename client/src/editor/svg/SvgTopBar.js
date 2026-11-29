@@ -1,24 +1,65 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-export default function SvgTopBar({ docSize, fileInputRef, onNew, onImport, onExport, onImportClick }) {
+export default function SvgTopBar({
+  docSize,
+  onNew,
+  onResize,
+  onImportClick,
+  onExportSvg,
+  onExportPdf,
+  onExportRaster,
+  onExportProject,
+  onInsertImageClick,
+  onTraceClick,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
+}) {
+  const [openMenu, setOpenMenu] = useState(null);
+  const menus = {
+    file: [
+      { label: 'Импорт SVG / проекта', action: onImportClick },
+      { label: 'Экспорт SVG', action: onExportSvg },
+      { label: 'Экспорт PDF', action: onExportPdf },
+      { label: 'Экспорт проекта .vdraw', action: onExportProject },
+    ],
+    raster: [
+      { label: 'Вставить изображение', action: onInsertImageClick },
+      { label: 'Экспорт PNG', action: () => onExportRaster('image/png') },
+      { label: 'Экспорт JPEG', action: () => onExportRaster('image/jpeg') },
+      { label: 'Экспорт WebP', action: () => onExportRaster('image/webp') },
+      { label: 'Трассировка растра', action: onTraceClick },
+    ],
+  };
+
+  const run = (menu, action) => {
+    setOpenMenu(null);
+    action?.();
+  };
+
   return (
-    <div
-      style={{
-        padding: '4px 8px',
-        borderBottom: '1px solid var(--border)',
-        display: 'flex',
-        gap: 6,
-        alignItems: 'center',
-        background: 'var(--bg-panel)',
-      }}
-    >
-      <button className="btn btn-sm" onClick={onNew} title="Новый">Новый</button>
-      <button className="btn btn-sm" onClick={onImportClick} title="Импорт SVG">Импорт</button>
-      <input ref={fileInputRef} type="file" accept=".svg,image/svg+xml" style={{ display: 'none' }} onChange={onImport} />
-      <button className="btn btn-sm" onClick={onExport} title="Экспорт SVG">SVG</button>
-      <span className="muted" style={{ fontSize: 12, marginLeft: 'auto' }}>
-        {docSize.width}×{docSize.height}
-      </span>
+    <div className="svg-topbar">
+      <button className="btn btn-sm" onClick={onNew} title="Новый холст">Новый</button>
+      <div className="svg-menu-wrap">
+        <button className="btn btn-sm" onClick={() => setOpenMenu(openMenu === 'file' ? null : 'file')}>Файл ▾</button>
+        {openMenu === 'file' && (
+          <div className="svg-menu">
+            {menus.file.map((item) => <button key={item.label} onClick={() => run('file', item.action)}>{item.label}</button>)}
+          </div>
+        )}
+      </div>
+      <div className="svg-menu-wrap">
+        <button className="btn btn-sm" onClick={() => setOpenMenu(openMenu === 'raster' ? null : 'raster')}>Растр ▾</button>
+        {openMenu === 'raster' && (
+          <div className="svg-menu">
+            {menus.raster.map((item) => <button key={item.label} onClick={() => run('raster', item.action)}>{item.label}</button>)}
+          </div>
+        )}
+      </div>
+      <button className="btn btn-sm" onClick={onUndo} disabled={!canUndo} title="Отмена (Z)">↶</button>
+      <button className="btn btn-sm" onClick={onRedo} disabled={!canRedo} title="Повтор (Y / Shift+Z)">↷</button>
+      <button className="btn btn-sm ms-auto" onClick={onResize} title="Изменить размер холста">{docSize.width}×{docSize.height} {docSize.unit}</button>
     </div>
   );
 }

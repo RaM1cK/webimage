@@ -13,7 +13,7 @@ import {
   nudgeObject,
 } from './threeUtils';
 
-export default function ThreeDEditor({ factory, work, onSave, onAutosaveData }) {
+export default function ThreeDEditor({ factory, work, onAutosaveData }) {
   const [canvasObj] = useState(() => factory.getCanvas());
   const [toolBar] = useState(() => factory.getToolBar());
   const [activeTool, setActiveTool] = useState('move');
@@ -180,17 +180,6 @@ export default function ThreeDEditor({ factory, work, onSave, onAutosaveData }) 
     sync();
   }, [selectedId, canvasObj, pushHistory, sync]);
 
-  const saveServer = async () => {
-    if (!onSave) return;
-    try {
-      await onSave(new Blob([JSON.stringify(canvasObj.toJSON(), null, 2)], { type: 'application/json' }), 'application/json');
-      setStatus('Сохранено');
-    } catch (e) {
-      console.error('3D save failed:', e);
-      alert(e.message || 'Ошибка сохранения');
-    }
-  };
-
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(canvasObj.toJSON(), null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -227,7 +216,6 @@ export default function ThreeDEditor({ factory, work, onSave, onAutosaveData }) 
         onToolClick={onToolClick}
         onUndo={undo}
         onRedo={redo}
-        onSave={saveServer}
       />
 
       <div className="editor-center">

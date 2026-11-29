@@ -34,6 +34,7 @@ export function useThreeRenderer({
     animId: null,
     lastSceneKey: null,
   });
+
   const draggingRef = useRef(false);
 
   const rebuildScene = useCallback((sceneData, { forceRebuild = false } = {}) => {

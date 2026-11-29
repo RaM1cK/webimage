@@ -1,7 +1,7 @@
 import React from 'react';
 import { ToolIcon } from '../../components/Icons';
 
-export default function ThreeToolbar({ tools, activeTool, onToolClick, onUndo, onRedo, onSave }) {
+export default function ThreeToolbar({ tools, activeTool, onToolClick, onUndo, onRedo }) {
   return (
     <div className="toolbar">
       <button className="tool-btn" onClick={onUndo} type="button" title="Отмена (Z)">
@@ -21,9 +21,6 @@ export default function ThreeToolbar({ tools, activeTool, onToolClick, onUndo, o
           <ToolIcon type={tool.icon} />
         </button>
       ))}
-      <button className="tool-btn" onClick={onSave} type="button" title="Сохранить">
-        <ToolIcon type="save" />
-      </button>
     </div>
   );
 }

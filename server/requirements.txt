@@ -12,3 +12,4 @@ marshmallow==3.21.3
 trimesh>=4.4.3
 numpy>=2.0.0
 Werkzeug==3.0.3
+svgwrite==1.4.3

@@ -31,7 +31,7 @@ services:
     build:
       context: ./server
     env_file:
-      - .env
+      - .env.example
     environment:
       POSTGRES_HOST: postgres
       REDIS_URL: redis://redis:6379/0
