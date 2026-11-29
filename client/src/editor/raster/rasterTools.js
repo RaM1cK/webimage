@@ -4,6 +4,7 @@ export {
   ColorBalanceTool,
   CropTool,
   FlipTool,
+  MaskCropTool,
   NoiseTool,
   ResizeTool,
   RotateTool,

@@ -25,11 +25,14 @@ export default function RasterCanvasView({
   canvasRef,
   activeTool,
   selection,
+  maskPath,
   onMouseDown,
   onMouseMove,
   onMouseUp,
 }) {
-  const overlayStyle = getOverlayStyle(canvasRef.current, selection);
+  const canvas = canvasRef.current;
+  const overlayStyle = getOverlayStyle(canvas, selection);
+  const viewBox = canvas ? `0 0 ${canvas.width} ${canvas.height}` : '0 0 1 1';
 
   return (
     <div className="canvas-wrap">
@@ -40,7 +43,7 @@ export default function RasterCanvasView({
             maxWidth: '100%',
             maxHeight: '100%',
             background: '#222',
-            cursor: activeTool === 'crop' ? 'crosshair' : 'default',
+            cursor: activeTool === 'crop' || activeTool === 'maskCrop' ? 'crosshair' : 'default',
             display: 'block',
           }}
           onMouseDown={onMouseDown}
@@ -49,6 +52,22 @@ export default function RasterCanvasView({
           onMouseLeave={onMouseUp}
         />
         {overlayStyle && <div style={overlayStyle} />}
+        {maskPath && (
+          <svg
+            viewBox={viewBox}
+            preserveAspectRatio="none"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+          >
+            <path
+              d={maskPath}
+              fill="rgba(255,255,255,0.12)"
+              stroke="#fff"
+              strokeWidth="1"
+              strokeDasharray="4 3"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+        )}
       </div>
     </div>
   );

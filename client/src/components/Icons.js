@@ -29,6 +29,7 @@ export const ToolIcon = ({ type }) => {
     case 'open': return <svg {...common}><path d="M3 7h6l2 2h10v8a2 2 0 0 1-2 2H3z"/><path d="M3 7V5a2 2 0 0 1 2-2h4l2 2"/></svg>;
     case 'resize': return <svg {...common}><rect x="4" y="4" width="10" height="10"/><path d="M14 14l6 6M16 20h4v-4"/></svg>;
     case 'crop': return <svg {...common}><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg>;
+    case 'mask': return <svg {...common}><circle cx="9" cy="12" r="6"/><path d="M17 5l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/></svg>;
     case 'flipH': return <svg {...common}><path d="M12 3v18"/><path d="M4 7l4 5-4 5z"/><path d="M20 7l-4 5 4 5z"/></svg>;
     case 'flipV': return <svg {...common}><path d="M3 12h18"/><path d="M7 4l5 4 5-4z"/><path d="M7 20l5-4 5 4z"/></svg>;
     case 'move': return <svg {...common}><path d="M12 3v18M3 12h18"/><polyline points="9 6 12 3 15 6"/><polyline points="9 18 12 21 15 18"/><polyline points="6 9 3 12 6 15"/><polyline points="18 9 21 12 18 15"/></svg>;

@@ -5,6 +5,8 @@ import RasterPropertiesPanel from './RasterPropertiesPanel';
 import RasterToolbar from './RasterToolbar';
 import RasterTopBar from './RasterTopBar';
 import { useRasterKeyboard } from './useRasterKeyboard';
+import { ImageLoadError, UnsupportedImageFormatError } from './RasterCanvas';
+import { buildMaskPath, getDefaultMaskParams } from './maskShapes';
 import { clampCropToImage, downloadBlob, getImagePointFromClient } from './rasterUtils';
 
 export default function RasterEditor({ factory, work, onSave, onAutosaveData }) {
@@ -21,6 +23,7 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
   const [interp, setInterp] = useState('auto');
   const [crop, setCrop] = useState({ x: 0, y: 0, width: 100, height: 100 });
   const [cropDrag, setCropDrag] = useState(null);
+  const [maskCrop, setMaskCrop] = useState(() => getDefaultMaskParams(null));
   const [angle, setAngle] = useState(0);
   const [centerX, setCenterX] = useState('');
   const [centerY, setCenterY] = useState('');
@@ -50,6 +53,7 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
     setResizeW(String(info.width));
     setResizeH(String(info.height));
     setCrop({ x: 0, y: 0, width: info.width, height: info.height });
+    setMaskCrop(getDefaultMaskParams(info));
   }, []);
 
   const pushHistory = useCallback(() => {
@@ -119,7 +123,9 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
   }, [loadSnapshot]);
 
   const onFile = async (e) => {
-    const file = e.target.files?.[0];
+    const input = e.target;
+    const file = input.files?.[0];
+    input.value = '';
     if (!file) return;
     try {
       await canvasObj.loadFromFile(file);
@@ -129,7 +135,11 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
       setStatus(file.name);
     } catch (err) {
       console.error(err);
-      alert('Не удалось загрузить изображение. Убедитесь, что OpenCV готов.');
+      const message = err instanceof UnsupportedImageFormatError || err instanceof ImageLoadError
+        ? err.message
+        : 'Не удалось загрузить изображение.';
+      setStatus(message);
+      alert(message);
     }
   };
 
@@ -148,6 +158,7 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
       pushHistory();
     } catch (err) {
       console.error(err);
+      setStatus(err.message || 'Ошибка');
       alert('Ошибка: ' + err.message);
     }
   }, [toolBar, canvasObj, pushHistory, getImageInfo, render]);
@@ -178,9 +189,19 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
   };
 
   const onCanvasMouseDown = (e) => {
-    if (activeTool !== 'crop' || !canvasObj.getMat()) return;
+    const info = getImageInfo();
     const point = getImagePointFromClient(canvasRef.current, e.clientX, e.clientY);
-    if (!point) return;
+    if (!info || !point) return;
+
+    if (activeTool === 'maskCrop') {
+      const half = Math.ceil(maskCrop.size / 2);
+      const cx = Math.max(half, Math.min(Math.round(point.x), info.width - half));
+      const cy = Math.max(half, Math.min(Math.round(point.y), info.height - half));
+      setMaskCrop((current) => ({ ...current, cx, cy }));
+      return;
+    }
+
+    if (activeTool !== 'crop') return;
     setCropDrag({ startX: point.x, startY: point.y, curX: point.x, curY: point.y });
   };
 
@@ -208,6 +229,7 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
   useRasterKeyboard({
     activeTool,
     crop,
+    maskCrop,
     angle,
     centerX,
     centerY,
@@ -235,6 +257,10 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
       ? { x: crop.x, y: crop.y, w: crop.width, h: crop.height }
       : null);
 
+  const maskPath = activeTool === 'maskCrop' && imageInfo
+    ? buildMaskPath(maskCrop.shape, maskCrop.cx, maskCrop.cy, maskCrop.size)
+    : null;
+
   return (
     <div className="editor-layout">
       <RasterToolbar
@@ -261,6 +287,7 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
           canvasRef={canvasRef}
           activeTool={activeTool}
           selection={selection}
+          maskPath={maskPath}
           onMouseDown={onCanvasMouseDown}
           onMouseMove={onCanvasMouseMove}
           onMouseUp={onCanvasMouseUp}
@@ -275,14 +302,14 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
           imageInfo={imageInfo}
           state={{
             resizeW, resizeH, resizeScale, interp,
-            crop, angle, centerX, centerY,
+            crop, maskCrop, angle, centerX, centerY,
             brightness, contrast, balance,
             noiseType, noiseAmount, noiseStddev,
             blurType, blurK,
           }}
           actions={{
             setResizeW, setResizeH, setResizeScale, setInterp,
-            setCrop, setAngle, setCenterX, setCenterY,
+            setCrop, setMaskCrop, setAngle, setCenterX, setCenterY,
             setBrightness, setContrast, setBalance,
             setNoiseType, setNoiseAmount, setNoiseStddev,
             setBlurType, setBlurK,
