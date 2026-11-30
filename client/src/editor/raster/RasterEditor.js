@@ -180,18 +180,6 @@ export default function RasterEditor({ factory, work, onAutosaveData }) {
     downloadBlob(blob, `image.${ext}`);
   };
 
-  const saveToServer = async () => {
-    if (!onSave || !canvasObj.getMat()) return;
-    try {
-      const blob = await canvasObj.toBlob('png');
-      await onSave(blob, 'image/png');
-      setStatus('Сохранено');
-    } catch (e) {
-      console.error('Raster save failed:', e);
-      alert(e.message);
-    }
-  };
-
   // Координаты в пространстве изображения (с учётом отступа холста).
   const getImagePoint = (clientX, clientY) => {
     const p = getImagePointFromClient(canvasRef.current, clientX, clientY);
