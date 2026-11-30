@@ -15,6 +15,9 @@ export default function HomePage() {
   const [showCreate, setShowCreate] = useState(false);
   const [newTitle, setNewTitle] = useState('Без названия');
   const [newType, setNewType] = useState('raster');
+  const [newWidth, setNewWidth] = useState(800);
+  const [newHeight, setNewHeight] = useState(600);
+  const [newUnit, setNewUnit] = useState('px');
 
   const loadWorks = async () => {
     setLoading(true);
@@ -35,7 +38,15 @@ export default function HomePage() {
   const createWork = async (e) => {
     e.preventDefault();
     try {
-      const data = await api.post('/works', { title: newTitle || 'Без названия', workType: newType });
+      const payload = { title: newTitle || 'Без названия', workType: newType };
+      if (newType === 'svg') {
+        payload.metadata = {
+          width: Math.max(1, Number(newWidth) || 800),
+          height: Math.max(1, Number(newHeight) || 600),
+          unit: newUnit === 'mm' ? 'mm' : 'px',
+        };
+      }
+      const data = await api.post('/works', payload);
       setShowCreate(false);
       navigate(`/editor/${data.work.id}`);
     } catch (err) {
@@ -68,8 +79,14 @@ export default function HomePage() {
           <CreateWorkModal
             title={newTitle}
             workType={newType}
+            width={newWidth}
+            height={newHeight}
+            unit={newUnit}
             onTitleChange={setNewTitle}
             onTypeChange={setNewType}
+            onWidthChange={setNewWidth}
+            onHeightChange={setNewHeight}
+            onUnitChange={setNewUnit}
             onSubmit={createWork}
             onCancel={() => setShowCreate(false)}
           />

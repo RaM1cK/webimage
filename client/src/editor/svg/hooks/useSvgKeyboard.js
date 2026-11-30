@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { TOOL_SHORTCUTS } from './svgUtils';
+import { TOOL_SHORTCUTS } from '../svgUtils';
 
 export function useSvgKeyboard({
   selectedId,
@@ -8,6 +8,7 @@ export function useSvgKeyboard({
   redo,
   deleteSelected,
   nudgeSelected,
+  save,
 }) {
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -17,6 +18,24 @@ export function useSvgKeyboard({
       }
 
       const { code } = e;
+
+      if ((e.ctrlKey || e.metaKey) && code === 'KeyS') {
+        e.preventDefault();
+        save?.();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && code === 'KeyZ') {
+        e.preventDefault();
+        undo();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && (code === 'KeyY' || (code === 'KeyZ' && e.shiftKey))) {
+        e.preventDefault();
+        redo();
+        return;
+      }
 
       if (!e.ctrlKey && !e.metaKey && !e.altKey) {
         const tool = TOOL_SHORTCUTS[code];
@@ -60,5 +79,5 @@ export function useSvgKeyboard({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedId, setActiveTool, undo, redo, deleteSelected, nudgeSelected]);
+  }, [selectedId, setActiveTool, undo, redo, deleteSelected, nudgeSelected, save]);
 }

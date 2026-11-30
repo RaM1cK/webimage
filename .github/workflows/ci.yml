@@ -142,4 +142,17 @@ jobs:
 
       - name: Cleanup old images
         if: always()
-        run: docker image prune -f
+        env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          IMAGE_TAG: ${{ env.IMAGE_TAG }}
+        run: |
+          docker image prune -f
+
+          docker image ls \
+            --filter "reference=${DOCKERHUB_USERNAME}/webimage-server:*" \
+            --format '{{.Repository}}:{{.Tag}}' \
+            | grep -v -F "${DOCKERHUB_USERNAME}/webimage-server:${IMAGE_TAG}" \
+            | xargs -r docker rmi -f || true
+
+          docker buildx prune -f --filter "until=168h"
+

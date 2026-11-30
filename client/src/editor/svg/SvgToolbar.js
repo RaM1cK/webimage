@@ -1,7 +1,7 @@
 import React from 'react';
 import { ToolIcon } from '../../components/Icons';
 
-export default function SvgToolbar({ tools, activeTool, onSelectTool, onUndo, onRedo, onSave }) {
+export default function SvgToolbar({ tools, activeTool, onSelectTool }) {
   return (
     <div className="toolbar">
       {tools.map((tool) => (
@@ -15,15 +15,6 @@ export default function SvgToolbar({ tools, activeTool, onSelectTool, onUndo, on
           <ToolIcon type={tool.icon} />
         </button>
       ))}
-      <button className="tool-btn" onClick={onUndo} type="button" title="Отмена (Z)">
-        <ToolIcon type="undo" />
-      </button>
-      <button className="tool-btn" onClick={onRedo} type="button" title="Повтор (Y / Shift+Z)">
-        <ToolIcon type="redo" />
-      </button>
-      <button className="tool-btn" onClick={onSave} type="button" title="Сохранить">
-        <ToolIcon type="save" />
-      </button>
     </div>
   );
 }

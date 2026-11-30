@@ -46,6 +46,7 @@ export const ToolIcon = ({ type }) => {
     case 'polyline': return <svg {...common}><polyline points="4,18 9,8 14,14 20,6"/></svg>;
     case 'polygon': return <svg {...common}><polygon points="12,4 20,9 17,18 7,18 4,9"/></svg>;
     case 'star': return <svg {...common}><polygon points="12,3 14.8,8.8 21,9.3 16.2,13.2 17.8,19.2 12,15.8 6.2,19.2 7.8,13.2 3,9.3 9.2,8.8"/></svg>;
+    case 'path': return <svg {...common}><path d="M4 17C8 4 12 20 20 6"/><circle cx="4" cy="17" r="1.4"/><circle cx="20" cy="6" r="1.4"/></svg>;
     case 'cube': return <svg {...common}><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M12 21V11"/><path d="M20 7l-8 4-8-4"/></svg>;
     case 'sphere': return <svg {...common}><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3"/></svg>;
     case 'cylinder': return <svg {...common}><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/></svg>;

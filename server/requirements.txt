@@ -8,7 +8,7 @@ redis==5.0.8
 boto3==1.34.162
 python-dotenv==1.0.1
 gunicorn==22.0.0
-marshmallow==3.21.3
 trimesh>=4.4.3
 numpy>=2.0.0
 Werkzeug==3.0.3
+svgwrite==1.4.3

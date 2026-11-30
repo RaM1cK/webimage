@@ -95,13 +95,6 @@ def upload_bytes(data, key, content_type="application/octet-stream"):
     return key
 
 
-def upload_fileobj(fileobj, key, content_type=None):
-    client = get_s3_client()
-    extra = {"ContentType": content_type} if content_type else {}
-    client.upload_fileobj(fileobj, _bucket_name(), key, ExtraArgs=extra)
-    return key
-
-
 def download_bytes(key):
     client = get_s3_client()
     obj = client.get_object(Bucket=_bucket_name(), Key=key)

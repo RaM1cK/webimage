@@ -22,10 +22,6 @@ export default class ThreeDCanvas extends BaseCanvas {
     this.scene = createDefaultScene();
   }
 
-  newScene(size = [10, 10, 10]) {
-    this.scene = createDefaultScene(size);
-  }
-
   addObject(obj = {}) {
     const sceneObject = {
       id: obj.id || createObjectId(obj.type),

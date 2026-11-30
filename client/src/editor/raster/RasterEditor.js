@@ -9,7 +9,7 @@ import { ImageLoadError, UnsupportedImageFormatError } from './RasterCanvas';
 import { buildMaskPath, getDefaultMaskParams } from './maskShapes';
 import { clampCropToImage, downloadBlob, getImagePointFromClient } from './rasterUtils';
 
-export default function RasterEditor({ factory, work, onSave, onAutosaveData }) {
+export default function RasterEditor({ factory, work, onAutosaveData }) {
   const canvasRef = useRef(null);
   const [canvasObj] = useState(() => factory.getCanvas());
   const [toolBar] = useState(() => factory.getToolBar());
@@ -286,7 +286,6 @@ export default function RasterEditor({ factory, work, onSave, onAutosaveData }) 
         onToolClick={onToolClick}
         onUndo={undo}
         onRedo={redo}
-        onSave={saveToServer}
       />
 
       <div className="editor-center">

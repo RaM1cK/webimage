@@ -1,7 +1,7 @@
 import RasterCanvasFactory from '../../editor/raster/RasterCanvasFactory';
 import RasterEditor from '../../editor/raster/RasterEditor';
 import SvgCanvasFactory from '../../editor/svg/SvgCanvasFactory';
-import SvgEditor from '../../editor/svg/SvgEditor';
+import SvgEditor from '../../editor/svg/editor/SvgEditor';
 import ThreeDCanvasFactory from '../../editor/threed/ThreeDCanvasFactory';
 import ThreeDEditor from '../../editor/threed/ThreeDEditor';
 

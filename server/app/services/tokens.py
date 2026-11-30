@@ -1,4 +1,3 @@
-from flask_jwt_extended import get_jwt
 from ..extensions import get_redis
 
 REFRESH_PREFIX = "refresh:"
@@ -18,11 +17,6 @@ def is_refresh_valid(jti):
 def revoke_refresh(jti):
     r = get_redis()
     r.delete(f"{REFRESH_PREFIX}{jti}")
-
-
-def revoke_all_user_refresh(user_id):
-    # simple implementation: not tracking list; could be improved
-    pass
 
 
 def block_access(jti, expires_seconds):

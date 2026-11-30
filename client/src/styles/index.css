@@ -352,11 +352,11 @@ hr {
 }
 
 .properties-panel {
-  width: 240px;
-  min-width: 220px;
+  width: 220px;
+  min-width: 200px;
   border-left: 1px solid var(--border);
   background: var(--bg-panel);
-  padding: 12px;
+  padding: 8px;
   overflow-y: auto;
 }
 .properties-panel h6 {
@@ -369,13 +369,13 @@ hr {
 }
 
 .statusbar {
-  height: 28px;
+  height: 24px;
   border-top: 1px solid var(--border);
   background: var(--bg-panel);
-  padding: 0 10px;
+  padding: 0 8px;
   display: flex;
   align-items: center;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -419,19 +419,130 @@ hr {
 
 /* Native title attributes are used for tool hover hints to avoid toolbar overflow */
 
+.prop-row { margin-bottom: 6px; }
+.prop-row label, .properties-panel label { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+.properties-panel .form-control,
+.properties-panel .form-select {
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+  padding: 3px 6px;
+  height: 28px;
+}
+.properties-panel .form-control-color { min-width: 40px; padding: 2px; }
+.properties-panel .btn { font-size: 12px; padding: 2px 7px; }
+.properties-panel .effect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; }
+.properties-panel .effect-grid label { display: flex; align-items: center; gap: 5px; margin: 0; }
+.properties-panel .effect-row { border: 1px solid var(--border); padding: 6px; margin-bottom: 6px; background: var(--bg-panel-2); }
+.properties-panel .align-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+
+.svg-topbar {
+  height: 36px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+.svg-topbar .btn { font-size: 12px; padding: 2px 7px; }
+.svg-menu-wrap { position: relative; }
+.svg-menu {
+  position: absolute;
+  z-index: 50;
+  top: 100%;
+  left: 0;
+  min-width: 190px;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border-strong);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+}
+.svg-menu button {
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  text-align: left;
+  padding: 5px 7px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.svg-menu button:hover { background: var(--accent); }
+
+.svg-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.svg-modal {
+  width: 460px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
+.svg-modal.wide { width: 720px; }
+.svg-modal-header,
+.svg-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.svg-modal-footer { justify-content: flex-end; gap: 6px; border-bottom: 0; border-top: 1px solid var(--border); }
+.svg-modal-body { padding: 12px; }
+.svg-modal label { color: var(--text-muted); font-size: 12px; }
+.svg-modal .form-control,
+.svg-modal .form-select { background: var(--bg-panel-2); border: 1px solid var(--border); color: var(--text); font-size: 12px; }
+.svg-modal input[type='color'] { width: 42px; height: 30px; padding: 2px; background: var(--bg-panel-2); border: 1px solid var(--border); }
+.svg-import-preview { display: flex; align-items: center; justify-content: center; min-height: 220px; background: #1b1b1b; border: 1px solid var(--border); }
+.svg-import-preview img { max-width: 100%; max-height: 320px; }
+.svg-warnings { margin-top: 10px; font-size: 12px; color: #e0b25b; }
+.svg-warnings ul { margin: 0; padding-left: 20px; }
+
+.svg-layers-list { display: flex; flex-direction: column; gap: 2px; }
+.svg-layer-row { display: flex; align-items: center; gap: 5px; padding: 2px 4px; }
+.svg-layer-row.active { background: var(--accent); }
+.svg-layer-row.group { margin-left: 14px; opacity: 0.9; }
+.svg-layer-row .form-control { height: 24px; font-size: 12px; background: var(--bg-panel-2); border: 1px solid var(--border); color: var(--text); }
+.svg-layer-elements { margin-left: 18px; border-left: 1px solid var(--border); padding-left: 4px; }
+.svg-group-block { margin: 1px 0; }
+.svg-group-row { padding: 1px 4px; font-size: 12px; background: rgba(255,255,255,0.02); }
+.svg-group-row:hover { background: var(--bg-panel-2); }
+.svg-group-row .form-control { height: 22px; font-size: 12px; }
+.svg-group-elements { margin-left: 14px; border-left: 1px solid var(--border); padding-left: 4px; }
+.svg-element-row { padding: 1px 4px; font-size: 12px; cursor: pointer; }
+.svg-element-row:hover { background: var(--bg-panel-2); }
+.svg-element-row.active { background: var(--accent); }
+.svg-element-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+
+.svg-handle { fill: #d4d4d4; stroke: #1e1e1e; stroke-width: 1; }
+.svg-handle.rotate { fill: #7ec8ff; }
+
 .layers-panel {
-  height: 140px;
-  min-height: 140px;
+  height: 110px;
+  min-height: 110px;
   border-top: 1px solid var(--border);
   background: var(--bg-panel);
   overflow: auto;
-  padding: 8px;
+  padding: 6px;
 }
 .layers-panel.collapsed {
-  height: 34px;
-  min-height: 34px;
+  height: 30px;
+  min-height: 30px;
   overflow: hidden;
-  padding: 6px 8px;
+  padding: 4px 6px;
 }
 
 /* Scrollbars */
@@ -460,4 +571,166 @@ hr {
 ::selection {
   background: #4a607a;
   color: #fff;
+}
+
+/* Responsive layout: keep the desktop arrangement (toolbar left, properties
+   right, layers bottom) and only reflow it on narrower viewports. */
+@media (max-width: 1100px) {
+  .topbar {
+    height: auto;
+    min-height: 48px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 6px 12px;
+  }
+  .topbar > .d-flex {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .topbar .form-control,
+  .topbar .form-select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .toolbar { width: 48px; }
+  .tool-btn { width: 36px; height: 36px; }
+  .tool-btn svg { width: 18px; height: 18px; }
+
+  .properties-panel {
+    width: 200px;
+    min-width: 180px;
+    padding: 10px;
+  }
+
+  .svg-topbar {
+    height: auto;
+    min-height: 42px;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}
+
+@media (max-width: 760px) {
+  html, body, #root {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .topbar {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .topbar > .d-flex {
+    flex: 1 1 100%;
+  }
+  .topbar > .d-flex:first-child .form-control {
+    width: auto !important;
+    flex: 1 1 140px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .editor-layout {
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* Toolbar becomes a single horizontally scrollable strip. */
+  .toolbar {
+    width: 100%;
+    max-width: 100%;
+    flex: 0 0 auto;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 6px 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .toolbar .tool-btn {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+  }
+
+  .editor-center {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  .svg-topbar { padding: 5px 6px; }
+  .svg-menu { max-width: calc(100vw - 24px); }
+
+  .canvas-wrap {
+    flex: 0 0 auto;
+    height: 52vh;
+    min-height: 240px;
+    padding: 8px;
+  }
+
+  .layers-panel { height: 100px; min-height: 100px; }
+  .layers-panel.collapsed { height: 30px; min-height: 30px; }
+  .svg-layer-row .form-control { min-width: 0; }
+  .statusbar { flex: 0 0 auto; }
+
+  /* Properties move under the canvas; layers stay above the status bar. */
+  .properties-panel {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 0 auto;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    overflow: visible;
+  }
+  .properties-panel .form-control,
+  .properties-panel .form-select { max-width: 100%; }
+  .properties-panel .effect-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Keep dialogs fully reachable and scrollable on small screens. */
+  .svg-modal-backdrop {
+    padding: 10px;
+    align-items: flex-start;
+  }
+  .svg-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+  .svg-modal.wide { width: 100%; }
+  .svg-modal-header,
+  .svg-modal-footer { padding: 8px 10px; }
+  .svg-modal-footer { flex-wrap: wrap; }
+  .svg-modal-body {
+    padding: 10px;
+    min-width: 0;
+  }
+  .svg-modal .row {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .svg-modal .row > [class*="col"] {
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .svg-modal .form-control,
+  .svg-modal .form-select {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .svg-import-preview { min-height: 140px; }
+  .svg-import-preview img { max-height: 220px; }
 }

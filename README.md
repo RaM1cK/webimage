@@ -75,7 +75,7 @@ npm start
 - `PUT /api/works/:id` — обновить/сохранить работу
 - `POST /api/works/:id/autosave` — автосохранение
 - `DELETE /api/works/:id` — удалить работу
-- `POST /api/3d/scene`, `POST /api/3d/primitives/:kind`, `POST /api/3d/transform`, `POST /api/3d/export`
+- `POST /api/3d/export` — экспорт 3D-сцены в GLB
 
 ## Примечания
 

@@ -223,10 +223,6 @@ export default class RasterCanvas extends BaseCanvas {
     return canvas.toDataURL(mime);
   }
 
-  exportDataURL(type = 'image/png', quality) {
-    return this.toDataURL(type, quality);
-  }
-
   exportBlob(type = 'image/png', quality = 0.92) {
     return new Promise((resolve) => {
       if (!this.src) {
@@ -245,14 +241,4 @@ export default class RasterCanvas extends BaseCanvas {
     return this.exportBlob(type, quality);
   }
 
-  destroy() {
-    if (!this.src) return;
-    try {
-      this.src.delete();
-    } catch (error) {
-      console.warn('Failed to delete cv.Mat on destroy:', error);
-    } finally {
-      this.src = null;
-    }
-  }
 }
