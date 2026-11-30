@@ -69,7 +69,6 @@ def parse_work_payload():
             "metadata": form.get("metadata"),
             "content": form.get("content"),
             "content_type": form.get("contentType"),
-            "is_multipart": True,
         }
 
     data = request.get_json(silent=True) or {}
@@ -80,7 +79,6 @@ def parse_work_payload():
         "metadata": data.get("metadata"),
         "content": data.get("content"),
         "content_type": data.get("contentType"),
-        "is_multipart": False,
     }
 
 

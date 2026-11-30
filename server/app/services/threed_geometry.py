@@ -5,44 +5,6 @@ import numpy as np
 import trimesh
 
 
-def mesh_to_scene_object(mesh: trimesh.Trimesh, name="object", color=None):
-    return {
-        "name": name,
-        "vertices": mesh.vertices.tolist(),
-        "faces": mesh.faces.tolist(),
-        "normals": mesh.vertex_normals.tolist() if mesh.vertex_normals is not None else [],
-        "color": color or [180, 180, 180, 255],
-        "position": [0, 0, 0],
-        "scale": [1, 1, 1],
-        "rotation": [0, 0, 0],
-    }
-
-
-def create_empty_scene(size=None):
-    return {
-        "size": size or [10, 10, 10],
-        "objects": [],
-        "camera": {"position": [8, 8, 8], "target": [0, 0, 0]},
-    }
-
-
-def create_primitive_mesh(kind, params):
-    if kind == "cube":
-        return trimesh.creation.box(extents=(1.0, 1.0, 1.0))
-    if kind == "sphere":
-        return trimesh.creation.icosphere(subdivisions=3, radius=float(params.get("radius", 0.5)))
-    if kind == "cylinder":
-        return trimesh.creation.cylinder(radius=float(params.get("radius", 0.5)), height=float(params.get("height", 1.0)))
-    if kind == "cone":
-        return trimesh.creation.cone(radius=float(params.get("radius", 0.5)), height=float(params.get("height", 1.0)))
-    if kind == "torus":
-        return trimesh.creation.torus(
-            major_radius=float(params.get("radius", 0.6)),
-            minor_radius=float(params.get("tube", 0.2)),
-        )
-    raise ValueError("Unsupported primitive")
-
-
 def build_export_payload(scene, fmt="glb", logger=None):
     meshes = []
     for obj in scene.get("objects", []):

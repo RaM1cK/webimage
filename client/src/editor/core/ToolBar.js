@@ -6,15 +6,7 @@ export default class ToolBar {
     this.tools = tools;
   }
 
-  addTool(tool) {
-    this.tools.push(tool);
-  }
-
   getTools() {
     return this.tools;
-  }
-
-  getTool(name) {
-    return this.tools.find(t => t.name === name);
   }
 }

@@ -2,12 +2,10 @@ import BaseCanvas from '../core/BaseCanvas';
 import {
   attrsToMarkup,
   buildDefsMarkup,
-  camelToKebab,
   createId,
   escapeXml,
   getElementCenter,
   normalizeTransform,
-  starPoints,
   transformToSvgString,
 } from './svgUtils';
 
@@ -111,10 +109,6 @@ export default class SvgCanvas extends BaseCanvas {
     return this.elements.find((element) => element.id === id) || null;
   }
 
-  getSelected() {
-    return this.elements.find((element) => element.id === this.selectedId) || null;
-  }
-
   getSelectedElements() {
     return this.elements.filter((element) => this.selectedIds.includes(element.id));
   }
@@ -182,11 +176,6 @@ export default class SvgCanvas extends BaseCanvas {
     if (!def) return null;
     Object.assign(def, patch);
     return def;
-  }
-
-  removeDef(type, id) {
-    const key = type === 'gradient' ? 'gradients' : 'filters';
-    this.defs[key] = (this.defs[key] || []).filter((item) => item.id !== id);
   }
 
   toJSON() {
@@ -377,5 +366,3 @@ function roundSize(value) {
   const n = Number(value);
   return Number.isFinite(n) ? Math.round(n * 1000) / 1000 : 0;
 }
-
-export { createId, starPoints, camelToKebab };

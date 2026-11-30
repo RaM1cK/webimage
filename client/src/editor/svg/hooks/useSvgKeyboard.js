@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { TOOL_SHORTCUTS } from './svgUtils';
+import { TOOL_SHORTCUTS } from '../svgUtils';
 
 export function useSvgKeyboard({
   selectedId,

@@ -345,14 +345,6 @@ export function buildGradientMarkup(gradientDef = {}) {
   return `<${type}${idAttribute(gradientDef)}${attrs ? ` ${attrs}` : ''}>${stops ? `\n${stops}\n` : ''}</${type}>`;
 }
 
-export function buildPatternMarkup(patternDef = {}) {
-  const attrs = attrsToMarkup(patternDef.attrs || {});
-  const children = Array.isArray(patternDef.children)
-    ? patternDef.children.map((child) => sanitizeMarkupString(child)).join('\n')
-    : '';
-  return `<pattern${idAttribute(patternDef)}${attrs ? ` ${attrs}` : ''}>${children ? `\n${children}\n` : ''}</pattern>`;
-}
-
 const EFFECT_PRIMITIVES = {
   blur: (effect) => ({
     type: 'feGaussianBlur',

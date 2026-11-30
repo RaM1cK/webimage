@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AnimationDialog, EffectsDialog, GradientDialog } from './SvgDialogs';
+import { AnimationDialog, EffectsDialog, GradientDialog } from './dialogs/SvgDialogs';
 import { getFontOptions } from './svgText';
 import { cssColorToHex, EFFECT_TYPES, starPoints } from './svgUtils';
 
@@ -52,7 +52,7 @@ export default function SvgPropertiesPanel({
       <div className="properties-panel">
         <div className="panel-title">Свойства</div>
         <div className="muted" style={{ fontSize: 13 }}>
-          Выберите объект на холсте. Выдерживайте Shift для выделения нескольких объектов.
+          Выберите объект на холсте. Удерживайте Shift для выделения нескольких объектов.
         </div>
       </div>
     );
