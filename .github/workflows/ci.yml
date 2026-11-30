@@ -142,6 +142,9 @@ jobs:
 
       - name: Cleanup old images
         if: always()
+        env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          IMAGE_TAG: ${{ env.IMAGE_TAG }}
         run: |
           docker image prune -f
 
