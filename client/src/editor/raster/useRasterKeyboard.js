@@ -9,6 +9,7 @@ export function useRasterKeyboard({
   centerY,
   brightness,
   contrast,
+  maskCrop,
   imageInfo,
   setActiveTool,
   setCrop,
@@ -33,6 +34,7 @@ export function useRasterKeyboard({
 
       if (!e.ctrlKey && !e.metaKey && !e.altKey) {
         if (code === 'KeyC') { setActiveTool('crop'); return; }
+        if (code === 'KeyM') { setActiveTool('maskCrop'); return; }
         if (code === 'KeyR') { setActiveTool('rotate'); return; }
         if (code === 'KeyS') { setActiveTool('resize'); return; }
         if (code === 'KeyB') { setActiveTool('brightness'); return; }
@@ -56,6 +58,10 @@ export function useRasterKeyboard({
           return;
         }
         if (code === 'Enter' || code === 'NumpadEnter') { e.preventDefault(); applyTool('crop', crop); return; }
+      }
+
+      if (activeTool === 'maskCrop' && imageInfo) {
+        if (code === 'Enter' || code === 'NumpadEnter') { e.preventDefault(); applyTool('maskCrop', maskCrop); return; }
       }
 
       if (activeTool === 'rotate') {
@@ -82,5 +88,5 @@ export function useRasterKeyboard({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeTool, crop, angle, centerX, centerY, brightness, contrast, imageInfo, setActiveTool, setCrop, setAngle, setBrightness, setContrast, undo, redo, applyTool]);
+  }, [activeTool, crop, maskCrop, angle, centerX, centerY, brightness, contrast, imageInfo, setActiveTool, setCrop, setAngle, setBrightness, setContrast, undo, redo, applyTool]);
 }

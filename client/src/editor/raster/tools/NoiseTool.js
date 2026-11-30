@@ -25,16 +25,37 @@ export default class NoiseTool extends ToolStrategy {
     if (!src) return;
 
     const type = params.type || 'gaussian';
-    const dst = src.clone();
+    // mat_clone создаёт независимую копию (Mat.clone в этом сборке OpenCV.js делит память)
+    const dst = src.mat_clone();
 
     try {
       if (type === 'gaussian') {
-        const noise = new cv.Mat(src.rows, src.cols, src.type());
         const mean = Number(params.mean ?? 0);
         const stddev = Number(params.stddev ?? 20);
-        cv.randn(noise, mean, stddev);
-        cv.add(dst, noise, dst);
-        safeDelete(noise);
+
+        // cv.randn ожидает mean/stddev как cv.Mat, а не числа
+        const meanMat = new cv.Mat(1, 1, cv.CV_64FC1, new cv.Scalar(mean));
+        const stddevMat = new cv.Mat(1, 1, cv.CV_64FC1, new cv.Scalar(stddev));
+
+        // шум генерируем в 32-битном float, чтобы отрицательные значения не обрезались
+        const noise = new cv.Mat(src.rows, src.cols, cv.CV_32FC4);
+        cv.randn(noise, meanMat, stddevMat);
+
+        // сохраняем исходный альфа-канал до изменений
+        const srcData = src.data;
+        const origAlpha = new Uint8Array(src.cols * src.rows);
+        for (let p = 0, i = 3; i < srcData.length; i += 4, p++) origAlpha[p] = srcData[i];
+
+        const srcFloat = new cv.Mat();
+        src.convertTo(srcFloat, cv.CV_32FC4);
+        cv.add(srcFloat, noise, srcFloat);
+        srcFloat.convertTo(dst, src.type());
+
+        // альфа-канал не должен меняться
+        const dstData = dst.data;
+        for (let p = 0, i = 3; i < dstData.length; i += 4, p++) dstData[i] = origAlpha[p];
+
+        safeDelete(meanMat, stddevMat, noise, srcFloat);
       } else {
         applySaltAndPepper(dst, Number(params.amount ?? 0.02));
       }

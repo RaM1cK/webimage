@@ -1,4 +1,7 @@
 import React from 'react';
+import { SUPPORTED_IMAGE_TYPES } from './RasterCanvas';
+
+const ACCEPTED_IMAGE_TYPES = SUPPORTED_IMAGE_TYPES.join(',');
 
 export default function RasterTopBar({ exportFmt, setExportFmt, jpegQ, setJpegQ, onFile, onExport, hasImage }) {
   return (
@@ -15,7 +18,7 @@ export default function RasterTopBar({ exportFmt, setExportFmt, jpegQ, setJpegQ,
     >
       <label className="btn btn-sm" style={{ margin: 0 }} title="Открыть изображение">
         Открыть
-        <input type="file" accept="image/*" style={{ display: 'none' }} onChange={onFile} />
+        <input type="file" accept={ACCEPTED_IMAGE_TYPES} style={{ display: 'none' }} onChange={onFile} />
       </label>
 
       <select className="form-select" style={{ width: 90 }} value={exportFmt} onChange={(e) => setExportFmt(e.target.value)} title="Формат экспорта">

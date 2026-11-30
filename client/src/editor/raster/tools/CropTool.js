@@ -1,5 +1,14 @@
 import cv from '@techstark/opencv-js';
 import ToolStrategy from '../../core/ToolStrategy';
+import { validateCrop } from '../rasterUtils';
+
+export class InvalidCropError extends Error {
+  constructor(message) {
+    super(`Неверные координаты обрезки: ${message}`);
+    this.name = 'InvalidCropError';
+    this.code = 'INVALID_CROP_COORDINATES';
+  }
+}
 
 export default class CropTool extends ToolStrategy {
   constructor() {
@@ -10,13 +19,17 @@ export default class CropTool extends ToolStrategy {
     const src = ctx.canvas.getMat();
     if (!src) return;
 
-    let { x = 0, y = 0, width = src.cols, height = src.rows } = params;
-    x = Math.max(0, Math.min(x, src.cols - 1));
-    y = Math.max(0, Math.min(y, src.rows - 1));
-    width = Math.max(1, Math.min(width, src.cols - x));
-    height = Math.max(1, Math.min(height, src.rows - y));
+    const rect = {
+      x: params.x ?? 0,
+      y: params.y ?? 0,
+      width: params.width ?? src.cols,
+      height: params.height ?? src.rows,
+    };
 
-    const roi = src.roi(new cv.Rect(x, y, width, height));
+    const error = validateCrop(rect, { width: src.cols, height: src.rows });
+    if (error) throw new InvalidCropError(error);
+
+    const roi = src.roi(new cv.Rect(rect.x, rect.y, rect.width, rect.height));
     const dst = roi.clone();
     ctx.canvas.setMat(dst);
   }

@@ -1,4 +1,8 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { MASK_SHAPES, MASK_SHAPE_LABELS, validateMaskCrop } from './maskShapes';
+import { validateCrop } from './rasterUtils';
+
+const parseNumberInput = (value) => (value === '' ? '' : Number(value));
 
 function Panel({ title, children }) {
   return (
@@ -21,7 +25,7 @@ function Row({ label, children }) {
 export default function RasterPropertiesPanel({ activeTool, imageInfo, state, actions }) {
   const {
     resizeW, resizeH, resizeScale, interp,
-    crop, angle, centerX, centerY,
+    crop, maskCrop, angle, centerX, centerY,
     brightness, contrast, balance,
     noiseType, noiseAmount, noiseStddev,
     blurType, blurK,
@@ -29,12 +33,75 @@ export default function RasterPropertiesPanel({ activeTool, imageInfo, state, ac
 
   const {
     setResizeW, setResizeH, setResizeScale, setInterp,
-    setCrop, setAngle, setCenterX, setCenterY,
+    setCrop, setMaskCrop, setAngle, setCenterX, setCenterY,
     setBrightness, setContrast, setBalance,
     setNoiseType, setNoiseAmount, setNoiseStddev,
     setBlurType, setBlurK,
     applyTool,
   } = actions;
+
+  const [cropError, setCropError] = useState('');
+  const [maskError, setMaskError] = useState('');
+  // Ввод хранится отдельно: некорректное значение не попадает в состояние холста
+  // до тех пор, пока пользователь не нажмёт «Применить».
+  const [cropDrafts, setCropDrafts] = useState(() => ({
+    x: String(crop?.x ?? ''),
+    y: String(crop?.y ?? ''),
+    width: String(crop?.width ?? ''),
+    height: String(crop?.height ?? ''),
+  }));
+  const [maskDrafts, setMaskDrafts] = useState(() => ({
+    shape: maskCrop?.shape ?? 'star',
+    cx: String(maskCrop?.cx ?? ''),
+    cy: String(maskCrop?.cy ?? ''),
+    size: String(maskCrop?.size ?? ''),
+  }));
+  // Синхронизируем черновики с холстом, но не перетираем введённое вручную
+  // (в том числе некорректное) значение до нажатия «Применить».
+  const lastCropSyncRef = useRef(null);
+  const lastMaskSyncRef = useRef(null);
+
+  useEffect(() => {
+    const next = {
+      x: String(crop?.x ?? ''),
+      y: String(crop?.y ?? ''),
+      width: String(crop?.width ?? ''),
+      height: String(crop?.height ?? ''),
+    };
+    const previous = lastCropSyncRef.current;
+    setCropDrafts((current) => {
+      if (!previous || previous.activeTool !== activeTool) return next;
+      return {
+        x: current.x === previous.x ? next.x : current.x,
+        y: current.y === previous.y ? next.y : current.y,
+        width: current.width === previous.width ? next.width : current.width,
+        height: current.height === previous.height ? next.height : current.height,
+      };
+    });
+    lastCropSyncRef.current = { activeTool, ...next };
+    setCropError('');
+  }, [activeTool, crop?.x, crop?.y, crop?.width, crop?.height]);
+
+  useEffect(() => {
+    const next = {
+      shape: maskCrop?.shape ?? 'star',
+      cx: String(maskCrop?.cx ?? ''),
+      cy: String(maskCrop?.cy ?? ''),
+      size: String(maskCrop?.size ?? ''),
+    };
+    const previous = lastMaskSyncRef.current;
+    setMaskDrafts((current) => {
+      if (!previous || previous.activeTool !== activeTool) return next;
+      return {
+        shape: current.shape === previous.shape ? next.shape : current.shape,
+        cx: current.cx === previous.cx ? next.cx : current.cx,
+        cy: current.cy === previous.cy ? next.cy : current.cy,
+        size: current.size === previous.size ? next.size : current.size,
+      };
+    });
+    lastMaskSyncRef.current = { activeTool, ...next };
+    setMaskError('');
+  }, [activeTool, maskCrop?.shape, maskCrop?.cx, maskCrop?.cy, maskCrop?.size]);
 
   if (activeTool === 'resize') {
     return (
@@ -55,14 +122,102 @@ export default function RasterPropertiesPanel({ activeTool, imageInfo, state, ac
   }
 
   if (activeTool === 'crop') {
+    const parseCropDrafts = (drafts) => ({
+      x: parseNumberInput(drafts.x),
+      y: parseNumberInput(drafts.y),
+      width: parseNumberInput(drafts.width),
+      height: parseNumberInput(drafts.height),
+    });
+    const updateCrop = (field, rawValue) => {
+      const drafts = { ...cropDrafts, [field]: rawValue };
+      setCropDrafts(drafts);
+      setCropError('');
+
+      // Проверяем весь набор полей: некорректный черновик не попадёт в холст,
+      // но если он станет корректным после правки другого поля — применится сразу.
+      const parsed = parseCropDrafts(drafts);
+      if (!validateCrop(parsed, imageInfo)) setCrop(parsed);
+    };
+    const onApplyCrop = () => {
+      const parsed = parseCropDrafts(cropDrafts);
+      const error = validateCrop(parsed, imageInfo);
+      if (error) {
+        setCropError(error);
+        return;
+      }
+      setCropError('');
+      setCrop(parsed);
+      applyTool('crop', parsed);
+    };
+    const onCropFieldKeyDown = (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        onApplyCrop();
+      }
+    };
+
     return (
       <Panel title="Обрезка">
-        <Row label="X"><input className="form-control" type="number" value={crop.x} onChange={(e) => setCrop({ ...crop, x: +e.target.value })} /></Row>
-        <Row label="Y"><input className="form-control" type="number" value={crop.y} onChange={(e) => setCrop({ ...crop, y: +e.target.value })} /></Row>
-        <Row label="W"><input className="form-control" type="number" value={crop.width} onChange={(e) => setCrop({ ...crop, width: +e.target.value })} /></Row>
-        <div className="prop-row mb-2"><label>H</label><input className="form-control" type="number" value={crop.height} onChange={(e) => setCrop({ ...crop, height: +e.target.value })} /></div>
-        <button className="btn btn-sm w-100" onClick={() => applyTool('crop', crop)}>Применить (Enter)</button>
+        <Row label="X"><input className="form-control" type="number" value={cropDrafts.x} onChange={(e) => updateCrop('x', e.target.value)} onKeyDown={onCropFieldKeyDown} /></Row>
+        <Row label="Y"><input className="form-control" type="number" value={cropDrafts.y} onChange={(e) => updateCrop('y', e.target.value)} onKeyDown={onCropFieldKeyDown} /></Row>
+        <Row label="W"><input className="form-control" type="number" value={cropDrafts.width} onChange={(e) => updateCrop('width', e.target.value)} onKeyDown={onCropFieldKeyDown} /></Row>
+        <div className="prop-row mb-2"><label>H</label><input className="form-control" type="number" value={cropDrafts.height} onChange={(e) => updateCrop('height', e.target.value)} onKeyDown={onCropFieldKeyDown} /></div>
+        <button className="btn btn-sm w-100" onClick={onApplyCrop}>Применить (Enter)</button>
+        {cropError && <div className="text-danger" style={{ fontSize: 12, marginTop: 6 }}>{cropError}</div>}
         <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Мышь: выделение. Стрелки: сдвиг.</div>
+      </Panel>
+    );
+  }
+
+  if (activeTool === 'maskCrop') {
+    const parseMaskDrafts = (drafts) => ({
+      shape: drafts.shape,
+      cx: parseNumberInput(drafts.cx),
+      cy: parseNumberInput(drafts.cy),
+      size: parseNumberInput(drafts.size),
+    });
+    const updateMask = (field, rawValue) => {
+      const drafts = { ...maskDrafts, [field]: rawValue };
+      setMaskDrafts(drafts);
+      setMaskError('');
+
+      const parsed = parseMaskDrafts(drafts);
+      if (!validateMaskCrop(parsed, imageInfo)) setMaskCrop(parsed);
+    };
+    const onApplyMask = () => {
+      const parsed = parseMaskDrafts(maskDrafts);
+      const error = validateMaskCrop(parsed, imageInfo);
+      if (error) {
+        setMaskError(error);
+        return;
+      }
+      setMaskError('');
+      setMaskCrop(parsed);
+      applyTool('maskCrop', parsed);
+    };
+    const onMaskFieldKeyDown = (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        onApplyMask();
+      }
+    };
+
+    return (
+      <Panel title="Вырезка по маске">
+        <select className="form-select mb-2" value={maskDrafts.shape} onChange={(e) => updateMask('shape', e.target.value)} onKeyDown={onMaskFieldKeyDown}>
+          {MASK_SHAPES.map((shape) => (
+            <option key={shape} value={shape}>{MASK_SHAPE_LABELS[shape]}</option>
+          ))}
+        </select>
+        <Row label="CX"><input className="form-control" type="number" value={maskDrafts.cx} onChange={(e) => updateMask('cx', e.target.value)} onKeyDown={onMaskFieldKeyDown} /></Row>
+        <Row label="CY"><input className="form-control" type="number" value={maskDrafts.cy} onChange={(e) => updateMask('cy', e.target.value)} onKeyDown={onMaskFieldKeyDown} /></Row>
+        <div className="prop-row mb-2">
+          <label>Размер</label>
+          <input className="form-control" type="number" min="3" value={maskDrafts.size} onChange={(e) => updateMask('size', e.target.value)} onKeyDown={onMaskFieldKeyDown} />
+        </div>
+        <button className="btn btn-sm w-100" onClick={onApplyMask}>Применить (Enter)</button>
+        {maskError && <div className="text-danger" style={{ fontSize: 12, marginTop: 6 }}>{maskError}</div>}
+        <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Клик по холсту задаёт центр маски.</div>
       </Panel>
     );
   }
