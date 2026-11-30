@@ -1,6 +1,6 @@
 import React from 'react';
 
-function getOverlayStyle(canvas, selection) {
+function getOverlayStyle(canvas, selection, offsetX = 0, offsetY = 0) {
   if (!canvas || !selection) return null;
   const rect = canvas.getBoundingClientRect();
   if (!rect.width || !rect.height) return null;
@@ -10,8 +10,8 @@ function getOverlayStyle(canvas, selection) {
 
   return {
     position: 'absolute',
-    left: `${selection.x * sx}px`,
-    top: `${selection.y * sy}px`,
+    left: `${(selection.x + offsetX) * sx}px`,
+    top: `${(selection.y + offsetY) * sy}px`,
     width: `${selection.w * sx}px`,
     height: `${selection.h * sy}px`,
     border: '1px dashed #fff',
@@ -26,12 +26,15 @@ export default function RasterCanvasView({
   activeTool,
   selection,
   maskPath,
+  imageOffset,
   onMouseDown,
   onMouseMove,
   onMouseUp,
 }) {
   const canvas = canvasRef.current;
-  const overlayStyle = getOverlayStyle(canvas, selection);
+  const offsetX = imageOffset?.x || 0;
+  const offsetY = imageOffset?.y || 0;
+  const overlayStyle = getOverlayStyle(canvas, selection, offsetX, offsetY);
   const viewBox = canvas ? `0 0 ${canvas.width} ${canvas.height}` : '0 0 1 1';
 
   return (
@@ -40,9 +43,7 @@ export default function RasterCanvasView({
         <canvas
           ref={canvasRef}
           style={{
-            maxWidth: '100%',
-            maxHeight: '100%',
-            background: '#222',
+            background: 'transparent',
             cursor: activeTool === 'crop' || activeTool === 'maskCrop' ? 'crosshair' : 'default',
             display: 'block',
           }}
@@ -58,6 +59,7 @@ export default function RasterCanvasView({
             preserveAspectRatio="none"
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
           >
+            <g transform={`translate(${offsetX} ${offsetY})`}>
             <path
               d={maskPath}
               fill="rgba(255,255,255,0.12)"
@@ -66,6 +68,7 @@ export default function RasterCanvasView({
               strokeDasharray="4 3"
               vectorEffect="non-scaling-stroke"
             />
+            </g>
           </svg>
         )}
       </div>

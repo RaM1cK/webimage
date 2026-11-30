@@ -1,5 +1,6 @@
 import cv from '@techstark/opencv-js';
 import BaseCanvas from '../core/BaseCanvas';
+import { applyInitialCanvas } from './canvasSizing';
 
 export const SUPPORTED_IMAGE_TYPES = [
   'image/png',
@@ -35,6 +36,23 @@ export class ImageLoadError extends Error {
   }
 }
 
+// Canvas.toBlob/toDataURL требуют MIME-тип ("image/jpeg"), а не "jpeg"/"png".
+function normalizeImageMime(type) {
+  const t = String(type || '').toLowerCase();
+  if (t === 'image/jpeg' || t === 'jpeg' || t === 'jpg' || t === 'image/jpg') return 'image/jpeg';
+  if (t === 'image/webp' || t === 'webp') return 'image/webp';
+  if (t === 'image/png' || t === 'png') return 'image/png';
+  // TIFF и прочее браузерный canvas не умеет кодировать — откатываемся на PNG.
+  return 'image/png';
+}
+
+// Качество 0..1 (для JPEG/WebP); мусор/NaN -> 0.92.
+function clampQuality(quality) {
+  const q = Number(quality);
+  if (!Number.isFinite(q)) return 0.92;
+  return Math.max(0, Math.min(1, q));
+}
+
 function getFileType(file) {
   const mimeType = file.type?.toLowerCase().trim();
   if (mimeType) return mimeType;
@@ -46,9 +64,12 @@ function getFileType(file) {
 export default class RasterCanvas extends BaseCanvas {
   constructor() {
     super('raster');
-    this.src = null; // current cv.Mat
+    this.src = null; // current cv.Mat (слой изображения)
     this.imageElement = null;
     this.filename = 'image.png';
+    // Растяжимый холст (только для растровых изображений):
+    // { width, height, offsetX, offsetY } — размер холста и позиция изображения.
+    this.canvasLayout = null;
   }
 
   loadFromFile(file) {
@@ -84,6 +105,7 @@ export default class RasterCanvas extends BaseCanvas {
         try {
           const mat = cv.imread(img);
           this.replaceMat(mat);
+          this.applyInitialCanvas();
           this.imageElement = img;
           this.filename = file.name || 'image.png';
           cleanup();
@@ -101,15 +123,31 @@ export default class RasterCanvas extends BaseCanvas {
     });
   }
 
-  loadFromImageElement(img) {
+  loadFromImageElement(img, applyInitialCanvas = true) {
     this.replaceMat(cv.imread(img));
+    if (applyInitialCanvas) this.applyInitialCanvas();
     this.imageElement = img;
     return this.src;
   }
 
   renderTo(canvasElement) {
     if (!canvasElement || !this.src) return;
-    cv.imshow(canvasElement, this.src);
+    const layout = this.getCanvasLayout();
+    const imgW = this.src.cols;
+    const imgH = this.src.rows;
+
+    canvasElement.width = layout.width;
+    canvasElement.height = layout.height;
+
+    const ctx = canvasElement.getContext('2d');
+    ctx.clearRect(0, 0, layout.width, layout.height);
+
+    // прозрачный фон + слой изображения по центру/смещению
+    const layer = document.createElement('canvas');
+    layer.width = imgW;
+    layer.height = imgH;
+    cv.imshow(layer, this.src);
+    ctx.drawImage(layer, layout.offsetX, layout.offsetY);
   }
 
   getMat() {
@@ -135,12 +173,54 @@ export default class RasterCanvas extends BaseCanvas {
     return this.src ? this.src.clone() : null;
   }
 
+  // --- Динамический холст (только растр) ---
+
+  getCanvasLayout() {
+    if (this.canvasLayout) return this.canvasLayout;
+    const width = this.src ? this.src.cols : 0;
+    const height = this.src ? this.src.rows : 0;
+    return { width, height, offsetX: 0, offsetY: 0 };
+  }
+
+  setCanvasLayout(layout) {
+    this.canvasLayout = layout ? { ...layout } : null;
+  }
+
+  getCanvasSize() {
+    const l = this.getCanvasLayout();
+    return { width: l.width, height: l.height };
+  }
+
+  getImageRect() {
+    const l = this.getCanvasLayout();
+    return {
+      x: l.offsetX,
+      y: l.offsetY,
+      width: this.src ? this.src.cols : 0,
+      height: this.src ? this.src.rows : 0,
+    };
+  }
+
+  // Начальный холст: 9x изображение, центр.
+  applyInitialCanvas() {
+    if (!this.src) return;
+    this.canvasLayout = applyInitialCanvas(this.src.cols, this.src.rows);
+  }
+
+  // Сбросить холст к размеру изображения без отступов.
+  resetCanvasToImage() {
+    if (!this.src) { this.canvasLayout = null; return; }
+    this.canvasLayout = { width: this.src.cols, height: this.src.rows, offsetX: 0, offsetY: 0 };
+  }
+
   toDataURL(type = 'image/png', quality) {
     if (!this.src) return null;
     const canvas = document.createElement('canvas');
     cv.imshow(canvas, this.src);
-    if (type === 'image/jpeg') return canvas.toDataURL(type, quality ?? 0.92);
-    return canvas.toDataURL(type);
+    const mime = normalizeImageMime(type);
+    if (mime === 'image/jpeg') return canvas.toDataURL(mime, clampQuality(quality ?? 0.92));
+    if (mime === 'image/webp') return canvas.toDataURL(mime, clampQuality(quality ?? 0.92));
+    return canvas.toDataURL(mime);
   }
 
   exportDataURL(type = 'image/png', quality) {
@@ -155,7 +235,9 @@ export default class RasterCanvas extends BaseCanvas {
       }
       const canvas = document.createElement('canvas');
       cv.imshow(canvas, this.src);
-      canvas.toBlob((blob) => resolve(blob), type, quality);
+      const mime = normalizeImageMime(type);
+      const q = clampQuality(quality);
+      canvas.toBlob((blob) => resolve(blob), mime, q);
     });
   }
 
