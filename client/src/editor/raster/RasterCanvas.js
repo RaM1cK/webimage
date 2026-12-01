@@ -1,6 +1,7 @@
 import cv from '@techstark/opencv-js';
 import BaseCanvas from '../core/BaseCanvas';
 import { applyInitialCanvas } from './canvasSizing';
+import { createScaledSource } from './imageAutoscale';
 
 export const SUPPORTED_IMAGE_TYPES = [
   'image/png',
@@ -67,6 +68,7 @@ export default class RasterCanvas extends BaseCanvas {
     this.src = null; // current cv.Mat (слой изображения)
     this.imageElement = null;
     this.filename = 'image.png';
+    this.lastLoadInfo = null;
     // Растяжимый холст (только для растровых изображений):
     // { width, height, offsetX, offsetY } — размер холста и позиция изображения.
     this.canvasLayout = null;
@@ -103,10 +105,8 @@ export default class RasterCanvas extends BaseCanvas {
 
       img.onload = () => {
         try {
-          const mat = cv.imread(img);
-          this.replaceMat(mat);
-          this.applyInitialCanvas();
-          this.imageElement = img;
+          const prepared = createScaledSource(img);
+          this.loadPreparedSource(prepared, true);
           this.filename = file.name || 'image.png';
           cleanup();
           resolve(this.src);
@@ -123,11 +123,33 @@ export default class RasterCanvas extends BaseCanvas {
     });
   }
 
-  loadFromImageElement(img, applyInitialCanvas = true) {
-    this.replaceMat(cv.imread(img));
-    if (applyInitialCanvas) this.applyInitialCanvas();
-    this.imageElement = img;
+  loadFromImageElement(img, shouldApplyInitialCanvas = true) {
+    const prepared = createScaledSource(img);
+    this.loadPreparedSource(prepared, shouldApplyInitialCanvas);
     return this.src;
+  }
+
+  loadPreparedSource(prepared, shouldApplyInitialCanvas = true) {
+    const mat = cv.imread(prepared.canvas);
+    if (!mat || !mat.cols || !mat.rows) {
+      throw new Error('Не удалось прочитать изображение: пустой результат.');
+    }
+
+    this.replaceMat(mat);
+    if (shouldApplyInitialCanvas) this.applyInitialCanvas();
+    this.imageElement = prepared.canvas;
+    this.lastLoadInfo = {
+      originalWidth: prepared.originalWidth,
+      originalHeight: prepared.originalHeight,
+      width: prepared.width,
+      height: prepared.height,
+      scale: prepared.scale,
+      scaled: prepared.scaled,
+    };
+  }
+
+  getLastLoadInfo() {
+    return this.lastLoadInfo ? { ...this.lastLoadInfo } : null;
   }
 
   renderTo(canvasElement) {

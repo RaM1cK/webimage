@@ -14,6 +14,12 @@
 
 export const INITIAL_CANVAS_FACTOR = 9;
 
+// Безопасные пределы рабочего canvas. Браузеры молча возвращают пустой
+// (белый) canvas, если выйти за них. Ограничение по площади важнее,
+// чем просто ограничение по стороне.
+export const MAX_CANVAS_DIMENSION = 8192;
+export const MAX_CANVAS_PIXELS = 16_000_000;
+
 // Зазор при пересборке холста (доля размера изображения), строго < 1.
 const REBUILD_MARGIN_RATIO = 0.5;
 
@@ -21,17 +27,38 @@ function clamp01(n) {
   return Math.max(0, Math.min(1, n));
 }
 
-// Начальный холст: 9x изображение, центр.
+function clampCanvasSize(width, height, minWidth, minHeight) {
+  let w = Math.max(1, Math.round(width));
+  let h = Math.max(1, Math.round(height));
+
+  const byDimension = Math.min(1, MAX_CANVAS_DIMENSION / Math.max(w, h));
+  const byPixels = Math.min(1, Math.sqrt(MAX_CANVAS_PIXELS / (w * h)));
+  const scale = Math.min(byDimension, byPixels);
+
+  if (scale < 1) {
+    w = Math.max(minWidth, Math.round(w * scale));
+    h = Math.max(minHeight, Math.round(h * scale));
+  }
+
+  return { width: w, height: h };
+}
+
+// Начальный холст: 9x изображение, центр. Для больших изображений
+// размер ограничивается безопасными пределами canvas.
 export function applyInitialCanvas(imgW, imgH) {
   const w = Math.max(1, Math.round(imgW));
   const h = Math.max(1, Math.round(imgH));
-  const width = w * INITIAL_CANVAS_FACTOR;
-  const height = h * INITIAL_CANVAS_FACTOR;
+  const size = clampCanvasSize(
+    w * INITIAL_CANVAS_FACTOR,
+    h * INITIAL_CANVAS_FACTOR,
+    w,
+    h,
+  );
   return {
-    width,
-    height,
-    offsetX: Math.floor((width - w) / 2),
-    offsetY: Math.floor((height - h) / 2),
+    width: size.width,
+    height: size.height,
+    offsetX: Math.floor((size.width - w) / 2),
+    offsetY: Math.floor((size.height - h) / 2),
   };
 }
 
@@ -41,13 +68,12 @@ function rebuildCentered(imgW, imgH) {
   const h = Math.max(1, Math.round(imgH));
   const marginX = Math.floor(clamp01(REBUILD_MARGIN_RATIO) * w); // 0 <= marginX < w
   const marginY = Math.floor(clamp01(REBUILD_MARGIN_RATIO) * h); // 0 <= marginY < h
-  const width = w + 2 * marginX;
-  const height = h + 2 * marginY;
+  const size = clampCanvasSize(w + 2 * marginX, h + 2 * marginY, w, h);
   return {
-    width,
-    height,
-    offsetX: marginX,
-    offsetY: marginY,
+    width: size.width,
+    height: size.height,
+    offsetX: Math.floor((size.width - w) / 2),
+    offsetY: Math.floor((size.height - h) / 2),
   };
 }
 

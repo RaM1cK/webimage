@@ -8,6 +8,7 @@ import { useRasterKeyboard } from './useRasterKeyboard';
 import { ImageLoadError, UnsupportedImageFormatError } from './RasterCanvas';
 import { buildMaskPath, getDefaultMaskParams } from './maskShapes';
 import { clampCropToImage, downloadBlob, getImagePointFromClient } from './rasterUtils';
+import { describeAutoScale } from './imageAutoscale';
 
 export default function RasterEditor({ factory, work, onAutosaveData }) {
   const canvasRef = useRef(null);
@@ -56,6 +57,12 @@ export default function RasterEditor({ factory, work, onAutosaveData }) {
     setMaskCrop(getDefaultMaskParams(info));
   }, []);
 
+  const getLoadStatus = useCallback((fallback = '') => {
+    const info = getImageInfo();
+    if (!info) return fallback;
+    return describeAutoScale(canvasObj.getLastLoadInfo?.()) || `${info.width}×${info.height}`;
+  }, [canvasObj, getImageInfo]);
+
   const pushHistory = useCallback(() => {
     if (!canvasObj.getMat()) return;
     historyRef.current.push(canvasObj.toDataURL());
@@ -74,7 +81,7 @@ export default function RasterEditor({ factory, work, onAutosaveData }) {
         syncImageState(info);
         render();
         historyRef.current.reset(canvasObj.toDataURL());
-        setStatus(info ? `${info.width}×${info.height}` : '');
+        setStatus(getLoadStatus());
       } catch (e) {
         console.error('Failed to load raster from source:', e);
         setStatus('Ошибка загрузки');
@@ -132,7 +139,7 @@ export default function RasterEditor({ factory, work, onAutosaveData }) {
       render();
       syncImageState(getImageInfo());
       historyRef.current.reset(canvasObj.toDataURL());
-      setStatus(file.name);
+      setStatus(getLoadStatus(file.name));
     } catch (err) {
       console.error(err);
       const message = err instanceof UnsupportedImageFormatError || err instanceof ImageLoadError
