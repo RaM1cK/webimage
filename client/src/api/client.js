@@ -83,6 +83,15 @@ async function request(path, options = {}, retry = true) {
     }
   }
 
+  if (response.status === 413) {
+    const message = (data && data.error)
+      || 'Файл слишком большой для сохранения. Уменьшите изображение или увеличьте лимит загрузки на сервере.';
+    const error = new Error(message);
+    error.status = 413;
+    error.data = data;
+    throw error;
+  }
+
   if (!response.ok) {
     const message = (data && data.error) || response.statusText || 'Request failed';
     const error = new Error(message);

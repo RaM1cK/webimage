@@ -1,6 +1,7 @@
 import os
 import time
-from flask import Flask
+from flask import Flask, jsonify
+from werkzeug.exceptions import RequestEntityTooLarge
 from sqlalchemy.exc import OperationalError
 from .config import Config
 from .extensions import db, migrate, jwt, cors
@@ -19,6 +20,14 @@ def create_app(config_class=Config):
     migrate.init_app(app, db)
     jwt.init_app(app)
     cors.init_app(app, resources={r"/api/*": {"origins": app.config.get("CLIENT_ORIGIN", "*")}}, supports_credentials=True)
+
+    @app.errorhandler(RequestEntityTooLarge)
+    def handle_request_too_large(error):
+        limit_mb = app.config.get("MAX_CONTENT_LENGTH", 0) // (1024 * 1024)
+        return jsonify({
+            "error": f"Файл слишком большой для сохранения. Максимальный размер запроса: {limit_mb} МБ. "
+                     f"Уменьшите изображение или увеличьте MAX_UPLOAD_MB на сервере."
+        }), 413
 
     from .services.tokens import is_access_blocked
 

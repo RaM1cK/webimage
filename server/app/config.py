@@ -50,4 +50,9 @@ class Config:
     S3_ADDRESSING_STYLE = os.getenv("S3_ADDRESSING_STYLE", "path")  # path | virtual | auto
 
     CLIENT_ORIGIN = os.getenv("CLIENT_ORIGIN", "http://localhost:3000")
-    MAX_CONTENT_LENGTH = 50 * 1024 * 1024
+
+    # Ограничение размера RequestBody для сохранения больших растровых файлов.
+    # Гауссов шум делает PNG почти несжимаемым, поэтому запас нужен больше,
+    # чем для обычных изображений.
+    MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "100"))
+    MAX_CONTENT_LENGTH = MAX_UPLOAD_MB * 1024 * 1024
